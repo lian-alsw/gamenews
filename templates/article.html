@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HeroWorld 文章详情</title>
+  <script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.6.7/dist/axios.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000000 100%);
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 0.75rem;
+      margin: 0.5rem 0;
+    }
+    .content p {
+      margin: 0.4rem 0;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100">
+  <div id="app" class="max-w-3xl mx-auto px-3 py-4 md:py-8">
+    <header class="flex items-center justify-between mb-4">
+      <a href="/" class="text-xs text-slate-400 hover:text-sky-300">&larr; 返回列表</a>
+      <span class="text-[10px] md:text-xs text-slate-500 font-mono">
+        #{{ articleId }}
+      </span>
+    </header>
+
+    <main class="glass rounded-2xl p-4 md:p-6 shadow-lg shadow-sky-900/40">
+      <div v-if="loading" class="text-center text-sm text-slate-400">
+        正在加载文章…
+      </div>
+
+      <div v-else-if="!article" class="text-center text-sm text-red-300">
+        未找到该文章。
+      </div>
+
+      <article v-else>
+        <h1 class="text-xl md:text-2xl font-semibold mb-2">
+          {{ article.title || ('文章 #' + articleId) }}
+        </h1>
+        <div class="flex flex-wrap gap-2 items-center text-xs text-slate-400 mb-4">
+          <span class="px-2 py-0.5 rounded-full bg-slate-900/70 border border-slate-600">
+            {{ article.category || '未分类' }}
+          </span>
+          <span v-if="article.author">作者：{{ article.author }}</span>
+          <span v-if="article.updated_at">更新时间：{{ article.updated_at }}</span>
+        </div>
+
+        <section class="content text-sm md:text-base text-slate-100 prose prose-invert max-w-none">
+          <div v-html="article.content_html"></div>
+        </section>
+
+        <section v-if="article.images && article.images.length" class="mt-5">
+          <h2 class="text-sm font-semibold text-slate-300 mb-2">相关图片</h2>
+          <div class="grid grid-cols-2 gap-2 md:grid-cols-3">
+            <figure
+              v-for="img in article.images"
+              :key="img.url"
+              class="bg-slate-900/60 rounded-xl overflow-hidden border border-slate-700/70"
+            >
+              <img :src="`/${img.local_path}`" :alt="img.url" />
+            </figure>
+          </div>
+        </section>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          articleId: {{ article_id }},
+          article: null,
+          loading: true,
+        };
+      },
+      methods: {
+        async fetchArticle() {
+          this.loading = true;
+          try {
+            const res = await axios.get(`/api/articles/${this.articleId}`);
+            this.article = res.data;
+          } catch (e) {
+            console.error(e);
+            this.article = null;
+          } finally {
+            this.loading = false;
+          }
+        },
+      },
+      mounted() {
+        this.fetchArticle();
+      },
+    }).mount("#app");
+  </script>
+</body>
+</html>
+

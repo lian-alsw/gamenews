@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>HeroWorld · 英雄世界数据中心</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#4a7c59" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' },
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      /* 移动优先：基础 = 手机端 */
+      html {
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        background: #f5f5f0;
+        font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+        color: #2d2d2d;
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      /* 卡片：移动端圆角与触控友好 */
+      .card {
+        background: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        transition: box-shadow 0.2s;
+      }
+      @media (min-width: 768px) {
+        .card {
+          border-radius: 12px;
+          box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .card:hover {
+          box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+          transform: translateY(-1px);
+        }
+      }
+
+      /* 头部装饰条 */
+      .header-bar {
+        background: linear-gradient(135deg, #4a7c59, #5a9a6a);
+      }
+
+      /* 标签页：触控最小高度约 44px */
+      .tab-item {
+        position: relative;
+        padding: 0.6rem 1rem;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #888;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.2s;
+        border-radius: 8px 8px 0 0;
+      }
+      .tab-item:hover { color: #555; }
+      .tab-item.active {
+        color: #4a7c59;
+        background: #ffffff;
+        border: 1px solid #e0e0d8;
+        border-bottom: 1px solid #ffffff;
+        margin-bottom: -1px;
+        font-weight: 600;
+      }
+      @media (min-width: 768px) {
+        .tab-item { padding: 0.65rem 1.4rem; font-size: 0.9rem; }
+      }
+
+      /* 分类标签：移动端易点、可换行 */
+      .cat-chip {
+        padding: 0.5rem 0.85rem;
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.8rem;
+        border-radius: 9999px;
+        border: 1px solid #ddd;
+        background: #fafaf8;
+        color: #777;
+        cursor: pointer;
+        transition: all 0.2s;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      .cat-chip:hover {
+        border-color: #8ab89a;
+        color: #4a7c59;
+        background: #eef5ef;
+      }
+      .cat-chip.active {
+        border-color: #4a7c59;
+        background: #eef5ef;
+        color: #3a6a49;
+        box-shadow: 0 0 0 2px rgba(74,124,89,0.12);
+      }
+
+      /* 输入框 */
+      .input-clean {
+        background: #ffffff;
+        border: 1px solid #ddd;
+        color: #333;
+        border-radius: 8px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .input-clean:focus {
+        outline: none;
+        border-color: #8ab89a;
+        box-shadow: 0 0 0 3px rgba(74,124,89,0.1);
+      }
+      .input-clean::placeholder { color: #aaa; }
+
+      /* 按钮 */
+      .btn-primary {
+        background: #4a7c59;
+        color: #ffffff;
+        font-weight: 500;
+        border-radius: 8px;
+        transition: background 0.2s;
+      }
+      .btn-primary:hover { background: #3d6a4b; }
+      .btn-primary:disabled { background: #a0c4a8; cursor: not-allowed; }
+
+      .btn-outline {
+        background: #ffffff;
+        border: 1px solid #ddd;
+        color: #555;
+        font-weight: 500;
+        border-radius: 8px;
+        transition: all 0.2s;
+      }
+      .btn-outline:hover {
+        border-color: #8ab89a;
+        color: #4a7c59;
+        background: #eef5ef;
+      }
+      .btn-outline:disabled { opacity: 0.4; cursor: not-allowed; }
+
+      /* ═══════════ 内容渲染区（移动优先）══════════ */
+      .content {
+        color: #333;
+        font: 14px/1.75 "Microsoft YaHei", "PingFang SC", -apple-system, "Segoe UI", sans-serif;
+        word-break: break-word;
+        overflow-wrap: break-word;
+      }
+      @media (min-width: 768px) {
+        .content { font-size: 15px; line-height: 1.85; }
+      }
+
+      /* 标题：移动端略小 */
+      .content h1 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        line-height: 1.35;
+        text-align: center;
+        color: #2a2a2a;
+        margin: 0.4rem 0 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #c5d4c9;
+      }
+      .content h2 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1.35;
+        text-align: center;
+        color: #2a2a2a;
+        margin: 1.2rem 0 0.75rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid #d5e0d7;
+      }
+      .content h3 {
+        font-size: 1.05rem;
+        font-weight: 600;
+        line-height: 1.45;
+        text-align: center;
+        color: #3a3a3a;
+        margin: 1rem 0 0.5rem;
+      }
+      .content h4 {
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin: 0.75rem 0 0.4rem;
+        text-align: center;
+        color: #444;
+      }
+      @media (min-width: 768px) {
+        .content h1 { font-size: 1.6rem; margin: 0.5rem 0 1.4rem; padding-bottom: 0.75rem; }
+        .content h2 { font-size: 1.35rem; margin: 1.6rem 0 1rem; }
+        .content h3 { font-size: 1.15rem; margin: 1.3rem 0 0.7rem; }
+        .content h4 { font-size: 1.05rem; margin: 1rem 0 0.5rem; }
+      }
+
+      /* 正文段落 */
+      .content p {
+        text-indent: 2em;
+        margin: 0.5rem 0;
+        color: #3a3a3a;
+      }
+      @media (min-width: 768px) { .content p { margin: 0.7rem 0; } }
+
+      /* 列表 */
+      .content ul, .content ol {
+        margin: 0.5rem 0;
+        padding-left: 1.75em;
+      }
+      .content li { margin: 0.25rem 0; }
+      @media (min-width: 768px) {
+        .content ul, .content ol { margin: 0.6rem 0; padding-left: 2em; }
+        .content li { margin: 0.35rem 0; }
+      }
+
+      /* 图片：移动端不超出视口 */
+      .content img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 0.5rem auto;
+        vertical-align: middle;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: opacity 0.2s;
+      }
+      @media (min-width: 768px) { .content img { margin: 0.8rem auto; } }
+      .content img:hover { opacity: 0.88; }
+      .content td img, .content th img {
+        display: inline;
+        margin: 2px;
+        border-radius: 2px;
+      }
+      .content img.oeAbilityIcon,
+      .content img[style*="width:20px"],
+      .content img[style*="width:38px"] {
+        display: inline;
+        margin: 3px 2px;
+      }
+
+      /* ═══════════ 表格（移动端优先：横滑、小字、紧凑）══════════ */
+      .content .table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0.75rem 0;
+        border-radius: 6px;
+        /* 提示可横向滑动 */
+        box-shadow: inset -8px 0 8px -8px rgba(0,0,0,0.06);
+      }
+      @media (min-width: 768px) {
+        .content .table-wrapper { margin: 1.2rem 0; border-radius: 8px; box-shadow: none; }
+      }
+      .content table {
+        background: #fafaf6;
+        border: 1px solid #d5d0c4;
+        border-collapse: collapse;
+        margin: 0 auto;
+        border-radius: 6px;
+        font-size: 12px;
+        line-height: 1.45;
+        max-width: 100%;
+        min-width: 280px;
+      }
+      .content th, .content td {
+        border: 1px solid #ddd8cc;
+        padding: 6px 8px;
+        text-align: center;
+        color: #3a3a3a;
+        vertical-align: middle;
+      }
+      .content thead td, .content thead th {
+        background: #edeae0;
+        font-weight: 600;
+        color: #2a2a2a;
+        border-color: #ccc8bc;
+        white-space: nowrap;
+      }
+      .content tbody tr:hover td { background: rgba(74,124,89,0.04); }
+      .content td[style*="border:none"],
+      .content td[style*="border: none"] {
+        border: none !important;
+        background: transparent;
+      }
+      @media (min-width: 768px) {
+        .content table { font-size: 14px; line-height: 1.6; }
+        .content th, .content td { padding: 8px 12px; }
+      }
+
+      /* 隐藏类 */
+      .content .hidden { display: none; }
+      .content .mbig { display: none; }
+
+      /* .h3tablea（英雄 / 兵种 / 技能表）：移动端更紧凑 */
+      .content .h3tablea {
+        width: 100%;
+        min-width: 280px;
+        max-width: 660px;
+        margin-left: auto;
+        margin-right: auto;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+      .content .h3tablea td {
+        padding: 4px 6px;
+      }
+      @media (min-width: 768px) {
+        .content .h3tablea { width: 660px; font-size: 13px; line-height: 1.5; }
+        .content .h3tablea td { padding: 5px 8px; }
+      }
+      .content .h3tablea p { text-indent: 1em; margin: 6px; }
+      .content .h3tablea hr {
+        border: none;
+        border-bottom: 1px dotted #b0a890;
+        height: 1px;
+        margin: 2px auto;
+        width: 80%;
+      }
+      .content .h3tablea img {
+        max-width: initial;
+        display: inline;
+        margin: 2px;
+      }
+
+      /* 文字格式 */
+      .content .bold { font-weight: bold; text-indent: 0; }
+      .content .normal { font-size: 15px; line-height: 1.5; }
+
+      /* 浮动布局（英雄详情） */
+      .content .fh { float: left; text-align: center; }
+      .content .fhb { float: left; text-align: left; padding: 5px 2px; border-right: 1px solid #ddd; }
+      .content .fl, .content .Fleft, .content .imgleft { float: left; margin: 5px; }
+      .content .fr, .content .Fright, .content .imgright { float: right; margin: 5px; }
+      .content .bcd {
+        font-size: 14px; line-height: 1.5; font-weight: 700;
+        text-align: center; text-indent: 0; padding: 4px 0;
+        color: #2a2a2a;
+      }
+      .content .bck {
+        font-size: 1.15rem; line-height: 1.4;
+        font-family: "Microsoft YaHei", "楷体", "PingFang SC";
+        text-align: center; text-indent: 0; padding: 4px 0;
+      }
+      .content .al, .content .alignleft { text-align: left; }
+      .content .ac, .content .aligncenter { text-align: center; text-indent: 0; }
+      .content .ar, .content .alignright { text-align: right; }
+      .content .small { font-size: 11px; line-height: 1.5; }
+      .content .big { font-size: 1.05rem; line-height: 1.5; }
+      .content td::after { content: ""; display: table; clear: both; }
+      @media (min-width: 768px) {
+        .content .bcd { font-size: 15px; line-height: 1.6; padding: 6px 0; }
+        .content .bck { font-size: 22px; padding: 6px 0; }
+        .content .small { font-size: 12px; line-height: 1.6; }
+        .content .big { font-size: 18px; }
+      }
+
+      /* 链接 */
+      .content a { color: #4a7c59; text-decoration: none; font-weight: 500; }
+      .content a:hover { color: #c05621; text-decoration: underline; }
+      .content a.toggle-show-hide { cursor: pointer; }
+
+      /* 色彩类 */
+      .content .green { color: #3a8a4d; font-weight: 600; }
+      .content .red { color: #c0392b; }
+      .content .blue { color: #2874a6; }
+      .content .purple { color: #7d3c98; }
+      .content .orange { color: #d68910; }
+      .content .brown { color: #784212; }
+      .content .gray, .content .grey { color: #888; }
+      .content .accentuate, .content .acc { color: #943126; }
+      .content .centerbold { font-weight: bold; text-align: center; text-indent: 0; }
+      .content .dim { color: #aaa; font-size: 0.85rem; text-indent: 0; }
+      .content .italic { font-style: italic; }
+
+      /* 引用块：移动端内边距略小 */
+      .content .quote {
+        background: #f7f6f0;
+        border: 1px solid #d5d0c4;
+        margin: 0.6rem 0;
+        padding: 0.75rem 1rem;
+        border-radius: 6px;
+        color: #555;
+        font-size: 0.9em;
+        line-height: 1.7;
+      }
+      @media (min-width: 768px) {
+        .content .quote { margin: 0.8rem 0; padding: 1rem 1.2rem; border-radius: 8px; font-size: 0.95em; line-height: 1.8; }
+      }
+
+      /* 技能图标 */
+      .content .oeAbilityIcon {
+        width: 38px;
+        border: 2px solid #b8944e;
+        border-radius: 50%;
+        margin: 3px 0;
+        cursor: pointer;
+      }
+
+      /* 分割线 */
+      .content hr {
+        border: none;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #c5c0b4, transparent);
+        margin: 1.5rem auto;
+        width: 70%;
+      }
+
+      /* 分隔线 */
+      .divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #ddd, transparent);
+      }
+
+      /* Lightbox */
+      .lightbox-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(0,0,0,0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: zoom-out;
+        animation: fadeIn 0.2s ease;
+        backdrop-filter: blur(4px);
+      }
+      .lightbox-overlay img {
+        max-width: 92vw;
+        max-height: 90vh;
+        object-fit: contain;
+        border-radius: 8px;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+        cursor: default;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      /* 加载动画 */
+      @keyframes bounce-dot {
+        0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+        40% { transform: scale(1); opacity: 1; }
+      }
+      .loading-dot {
+        animation: bounce-dot 1.2s ease-in-out infinite;
+      }
+      .loading-dot:nth-child(2) { animation-delay: 0.15s; }
+      .loading-dot:nth-child(3) { animation-delay: 0.3s; }
+
+      /* 滚动条 */
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #c5c0b4; border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: #a09a8e; }
+    </style>
+  </head>
+  <body class="min-h-screen text-gray-800">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

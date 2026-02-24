@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GameNews</string>
+    <string name="title_activity_main">GameNews</string>
+    <string name="package_name">com.gamenews.app</string>
+    <string name="custom_url_scheme">com.gamenews.app</string>
+</resources>

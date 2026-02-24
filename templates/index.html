@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HeroWorld 资讯聚合</title>
+  <script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.6.7/dist/axios.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000000 100%);
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .neon-text {
+      text-shadow: 0 0 8px rgba(96, 165, 250, 0.8);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100">
+  <div id="app" class="max-w-4xl mx-auto px-3 py-4 md:py-8">
+    <header class="flex items-center justify-between mb-4 md:mb-6">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-semibold neon-text">
+          HeroWorld 新闻采集
+        </h1>
+        <p class="text-xs md:text-sm text-slate-400 mt-1">
+          自动抓取 <span class="font-mono text-sky-300">heroworld.gamerhome.com</span> 的最新动态
+        </p>
+      </div>
+      <span class="hidden md:inline-flex text-xs px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40">
+        实时 · 10s 轮询
+      </span>
+    </header>
+
+    <section class="glass rounded-2xl p-3 md:p-4 mb-4 space-y-3 shadow-lg shadow-sky-900/40">
+      <div class="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
+        <div class="flex-1 relative">
+          <input
+            v-model="keyword"
+            @keyup.enter="fetchArticles(1)"
+            type="search"
+            placeholder="搜索标题 / 正文关键字…"
+            class="w-full bg-slate-900/60 border border-slate-600/70 rounded-xl py-2.5 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 placeholder:text-slate-500"
+          />
+          <span class="absolute left-2.5 top-2.5 text-slate-500">
+            🔍
+          </span>
+        </div>
+        <button
+          @click="fetchArticles(1)"
+          class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-sm font-medium transition-colors"
+        >
+          搜索
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button
+          v-for="c in categories"
+          :key="c"
+          @click="toggleCategory(c)"
+          class="px-3 py-1 rounded-full border transition-colors"
+          :class="selectedCategory === c
+            ? 'bg-sky-500/30 border-sky-400 text-sky-100'
+            : 'bg-slate-900/40 border-slate-600 text-slate-300'"
+        >
+          {{ c || '全部分类' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="space-y-2 md:space-y-3">
+      <div
+        v-if="loading"
+        class="glass rounded-2xl p-4 text-center text-sm text-slate-400"
+      >
+        正在加载数据…
+      </div>
+
+      <div
+        v-else-if="articles.length === 0"
+        class="glass rounded-2xl p-4 text-center text-sm text-slate-400"
+      >
+        暂无数据。
+      </div>
+
+      <article
+        v-for="item in articles"
+        :key="item.id"
+        class="glass rounded-2xl p-3 md:p-4 flex flex-col gap-1.5 border border-slate-700/60 hover:border-sky-500/70 transition-colors"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm md:text-base font-semibold line-clamp-2">
+            <a
+              class="hover:text-sky-300"
+              :href="`/article/${item.id}`"
+              target="_blank"
+            >
+              {{ item.title || ('文章 #' + item.id) }}
+            </a>
+          </h2>
+          <span class="text-[10px] md:text-xs text-slate-400 font-mono">
+            #{{ item.id }}
+          </span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] md:text-xs text-slate-400">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-slate-900/60 border border-slate-600/80 text-sky-200">
+              {{ item.category || '未分类' }}
+            </span>
+            <span v-if="item.author">
+              作者：{{ item.author }}
+            </span>
+          </div>
+          <span>
+            {{ item.updated_at || '时间未知' }}
+          </span>
+        </div>
+      </article>
+    </section>
+
+    <footer
+      v-if="total > pageSize"
+      class="mt-4 flex items-center justify-between text-xs text-slate-400"
+    >
+      <span>共 {{ total }} 篇 · 第 {{ page }} / {{ maxPage }} 页</span>
+      <div class="flex items-center gap-1.5">
+        <button
+          @click="changePage(page - 1)"
+          :disabled="page <= 1"
+          class="px-2 py-1 rounded-lg border border-slate-600/80 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          上一页
+        </button>
+        <button
+          @click="changePage(page + 1)"
+          :disabled="page >= maxPage"
+          class="px-2 py-1 rounded-lg border border-slate-600/80 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          下一页
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          keyword: "",
+          selectedCategory: "",
+          categories: ["", "英雄无敌：上古纪元", "征服之歌", "Fanstratics", "魔法门", "其它"],
+          articles: [],
+          loading: false,
+          page: 1,
+          pageSize: 20,
+          total: 0,
+        };
+      },
+      computed: {
+        maxPage() {
+          return Math.max(1, Math.ceil(this.total / this.pageSize));
+        },
+      },
+      methods: {
+        async fetchArticles(page = 1) {
+          this.loading = true;
+          this.page = page;
+          try {
+            const params = {
+              page,
+              page_size: this.pageSize,
+            };
+            if (this.keyword.trim()) {
+              params.q = this.keyword.trim();
+            }
+            if (this.selectedCategory) {
+              params.category = this.selectedCategory;
+            }
+            const res = await axios.get("/api/articles", { params });
+            this.articles = res.data.items;
+            this.total = res.data.total;
+          } catch (e) {
+            console.error(e);
+          } finally {
+            this.loading = false;
+          }
+        },
+        changePage(p) {
+          if (p < 1 || p > this.maxPage) return;
+          this.fetchArticles(p);
+        },
+        toggleCategory(c) {
+          this.selectedCategory = this.selectedCategory === c ? "" : c;
+          this.fetchArticles(1);
+        },
+      },
+      mounted() {
+        this.fetchArticles(1);
+      },
+    }).mount("#app");
+  </script>
+</body>
+</html>
+

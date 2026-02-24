@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+	<meta charset="utf-8">
+	<meta name="author" content="heroesv@gmail.com, EvilP">
+	<meta name="Copyright" content="Heroworld Since 1999">
+	<meta name="keywords" content="">
+	<meta name="description" content="">
+	<title></title>
+	<link rel="shortcut icon" type="image/x-icon" href="../favicon.ico">
+	<link rel="stylesheet" type="text/css" href="../css/global.css">
+	<link rel="stylesheet" type="text/css" href="../css/colorbox.css">
+	<link rel="stylesheet" type="text/css" href="../css/banner.css">
+	<script src="../js/jquery.js"></script>
+	<script src="../js/global.js"></script>
+	<script src="../js/colorbox.js"></script>
+</head>
+<body>
+	<header>
+		<div id="banner"></div>
+		<div id="topline"></div>
+	</header>
+	<div id="wrapper">
+	<nav>
+		<div id="show"></div>
+		<ul>
+			<li><a href="../">更新主页</a></li>
+			<li><a href="../oe/">英雄无敌：上古纪元</a></li>
+			<li><a href="../front/">弗朗特之门</a></li>
+			<li><a href="../soc/">征服之歌</a></li>
+			<li><a href="../h7/">英雄无敌七</a></li>
+			<li><a href="../h6/">英雄无敌六</a></li>
+			<li><a href="../h5/">英雄无敌五</a></li>
+			<li><a href="../h4/">英雄无敌四</a></li>
+			<li><a href="../h3/">英雄无敌三</a></li>
+			<li><a href="../h2/">英雄无敌二</a></li>
+			<li><a href="../h1/">英雄无敌一</a></li>
+			<li><a href="../clash/1.html">英雄交锋</a></li>
+		</ul>
+		<ul>
+			<li><a href="http://gamerhome.com/bbs/">游戏人的家论坛</a></li>
+			<li><a href="../universe/">魔法门的世界</a></li>
+			<li><a href="../dl.php">相关下载</a></li>
+			<li><a href="../album.php">截图、原画、壁纸</a></li>
+			<li><a href="../qqgroup.php">QQ群</a></li>
+			<li><a href="../rss.php">新闻RSS</a></li>
+			<li data-width="200" data-title="" data-description="<p>指向永恒的诗。</p>"><a href="http://eepic.gamerhome.com/">魔法门系列</a></li>
+			<li data-width="200" data-title="" data-description="<p>指向WoG中文站。</p>"><a href="https://www.h3wog.com/">WoG中文站</a></li>
+		</ul>
+	</nav>
+	<main>
+
+<br>
+<br>
+<br>
+<br>
+<div class="ac"><img src="images/show/53.gif" alt=""></div>
+<div class="ac">呃，似乎你想访问的页面或文件不存在或者已被删除亦或无法正常访问，点<a href="index.php">这里</a>进入主页……</div>
+<div class="content">
+	<ul>
+		<li>点<a href="http://gamerhome.com/bbs/">这里</a>进入游戏人的家论坛，国内最好的英雄无敌论坛；</li>
+		<li>图片相册点击<a href="http://www.heroworld.net/album.php">这里</a>（Homm pictures）；</li>
+		<li>如果是相关下载内容：
+			<ul>
+				<li><a href="http://www.heroworld.net/dl.php?g=h3">H3下载页面</a>；</li>
+				<li><a href="http://www.heroworld.net/dl.php?g=h4">H4下载页面</a>；</li>
+				<li><a href="http://www.heroworld.net/dl.php?g=h5">H5下载页面</a>；</li>
+				<li><a href="http://www.heroworld.net/dl.php?g=h6">H6下载页面</a>；</li>
+			</ul>
+		</li>
+		<li>游戏资料电子书：
+			<ul>
+				<li><a href="http://www.heroworld.net/dl.php?id=24">H3英雄宝典3</a>；</li>
+				<li><a href="http://www.heroworld.net/dl.php?id=26">WOG东方卷轴1.21</a>；</li>
+				<li><a href="http://www.heroworld.net/dl.php?id=25">H4东方卷轴</a>；</li>
+				<li><a href="http://www.heroworld.net/dl.php?id=9">H5电子书（Sar-Elam's Note）</a>；</li>
+			</ul>
+		</li>
+		<li>如果是要下载地图推荐以下站点：
+			<ol>
+				<li><a href="http://gamerhome.com/bbs/forum.php?mod=forumdisplay&amp;fid=39">游戏人的家地图行会（主要是H3）</a>；</li>
+				<li><a href="https://www.celestialheavens.com/maps-top/mapsdb-st">Celestial Heaven</a>，英文站点；</li>
+				<li><a href="http://www.maps4heroes.com/index.php">Map4heroes</a>，英文站点，很多3-5代各外文地图；</li>
+			</ol>
+		</li>
+	</ul>
+</div>
+
+	</main>
+</div><!-- wrapper -->
+<footer>
+	<a href="../staff.php">Heroworld Since 1999.10.18</a><br>
+	本站内容为署名作者原创，未标注作者的为版主原创。转载请务必注明来源于英雄世界，并注明作者。<br><br>
+	<a href="../feedback.php">如发现网站内容错误可以到这里回复</a><br><br>
+</footer>
+<aside>
+	<div id="sidertop"></div>
+	<div id="siderbottom"></div>
+</aside>
+<script src="../js/ready.js"></script>
+<script src="../js/ga.js"></script><!-- Google Analytics -->
+</body>
+</html>
